@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+logs/
+state/
+output/
+out/
+models/
+*.gguf
+*.safetensors
+*.bin
+.env
+*.log
+.session*

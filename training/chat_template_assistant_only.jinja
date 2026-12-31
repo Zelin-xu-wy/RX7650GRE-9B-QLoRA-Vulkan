@@ -1,0 +1,19 @@
+{%- set ns = namespace(last_user_index=-1) %}
+{%- for m in messages %}
+    {%- if m.role == "user" %}
+        {%- set ns.last_user_index = loop.index0 %}
+    {%- endif %}
+{%- endfor %}
+{%- for message in messages %}
+    {%- if message.role == "system" %}
+        {{- '<|im_start|>system\n' + (message.content | string | trim) + '<|im_end|>\n' }}
+    {%- elif message.role == "user" %}
+        {{- '<|im_start|>user\n' + (message.content | string | trim) + '<|im_end|>\n' }}
+    {%- elif message.role == "assistant" %}
+        {{- '<|im_start|>assistant\n' }}
+        {%- if loop.index0 > ns.last_user_index %}
+            {{- '<think>\n\n</think>\n\n' }}
+        {%- endif %}
+        {%- generation %}{{- message.content | string | trim }}{{- '<|im_end|>\n' }}{% endgeneration %}
+    {%- endif %}
+{%- endfor %}
