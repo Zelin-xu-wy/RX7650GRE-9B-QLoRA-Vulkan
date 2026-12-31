@@ -8,7 +8,8 @@
 
 - **少见的 8GB 组合**：RX 7650 GRE 是 Navi33 / gfx1102，官方 ROCm 支持表没有单列这个 SKU；本工程记录了两条可行路线：
   - WSL2 + ROCm 10.2：4-bit QLoRA 训练；
-  - Windows + llama.cpp Vulkan：同一张 8GB 卡跑 9B GGUF + 外挂 LoRA，16K 总上下文。
+  - Windows + llama.cpp Vulkan：同一张 8GB 卡跑 9B GGUF + 外挂 LoRA，16K 总上下文；
+  - Windows + Strata HIP（补充路线）：同一张 gfx1102 卡跑 Qwen4-35B-A3B MoE 的 `UD-IQ2_XXS` 本地分片模型，实测 6.7K 输入可正常返回。
 - **训练到推理闭环**：PEFT LoRA → `convert_lora_to_gguf.py` → `llama-server --lora`，包含 Qwen3.5 架构下实际踩过的转换与启动坑。
 - **跨 WSL 桥接**：Windows Vulkan 服务不直接暴露给 WSL，而是用 WSL 反向隧道 + Windows 主动出站桥接，把服务接到 WSL 内的路由/工作台。
 - **实测数字**：8K 输入从 PyTorch 路径的 178.55 秒（优化后 133.63 秒）降到 Vulkan 路径的 11.5～12.9 秒；重复 prompt 命中缓存后约 0.9 秒。
@@ -27,7 +28,9 @@
 | 重复同一 7941-token prompt | 命中 7937 个缓存 token，总耗时约 0.88～0.92 秒 |
 | 工作台短对话端到端 | 约 4.29 秒 |
 
-说明：以上是单卡 8GB 的实测记录，不是通用性能承诺；模型、LoRA、驱动和 llama.cpp 版本变化都会影响结果。详见 [docs/benchmarks.md](docs/benchmarks.md)。
+补充路线：Strata + Qwen4-35B-A3B（本地 `UD-IQ2_XXS` 分片）在 RX 7650 GRE 上用 HIP 引擎实测可启动；6700 prompt tokens prefill 约 4.93 秒（约 1358 tok/s），decode 约 54.5 tok/s，显存占用约 7.13GB。详见 [docs/strata-a3b-gfx1102.md](docs/strata-a3b-gfx1102.md)。
+
+说明：以上是单卡 8GB 的实测记录，不是通用性能承诺；模型、LoRA、驱动和 llama.cpp / Strata 版本变化都会影响结果。详见 [docs/benchmarks.md](docs/benchmarks.md)。
 
 ## 目录结构
 
@@ -39,6 +42,7 @@ rx7650gre-9b-qlora-vulkan/
 │  ├─ architecture.md              # 整体链路与端口
 │  ├─ training-method.md           # QLoRA 训练方法、超参数、数据格式
 │  ├─ benchmarks.md                # 性能与显存实测记录
+│  ├─ strata-a3b-gfx1102.md        # Strata + Qwen4-35B-A3B 8GB 实测补充路线
 │  ├─ open-source-boundaries.md    # 哪些能开源、哪些不能
 │  └─ security-notes.md            # 生产部署安全注意事项
 ├─ training/
@@ -51,6 +55,7 @@ rx7650gre-9b-qlora-vulkan/
    ├─ vk9b_win_bridge.py           # Windows 出站桥接（WSL ↔ Windows）
    ├─ vk9b_wsl_tunnel.py           # WSL 侧反向隧道
    ├─ start_vk9b_windows.ps1       # 启动 Vulkan llama-server + 桥接
+   ├─ launch_strata_a3b.ps1        # 可选：启动 Strata + Qwen4-35B-A3B（本地 GGUF）
    └─ start_vk9b_tunnel.sh         # 启动 WSL 隧道
 ```
 
@@ -113,6 +118,20 @@ bash serving/start_vk9b_tunnel.sh
 之后把客户端指向 WSL 内的 `http://127.0.0.1:8770` 即可（OpenAI 兼容接口）；Windows 侧模型服务监听 `127.0.0.1:8776`。
 
 > 注意上下文长度：`-c 16384` 才能同时装下约 8K 输入 + 8K 输出；`-c 8192` 只适合短输入或更短的输出。
+
+### 4. 可选：Strata + Qwen4-35B-A3B
+
+如果要在同一张 8GB 卡上临时切换 MoE 模型，可先停止 9B 服务，再使用补充路线。完整实测与注意事项见 [docs/strata-a3b-gfx1102.md](docs/strata-a3b-gfx1102.md)。
+
+```powershell
+$env:STRATA_CMD = "C:\path\to\strata.cmd"
+$env:STRATA_MODEL_PATH = "D:\models\Qwen4-35B-A3B-UD-IQ2_XXS"
+$env:STRATA_API_KEY = "set-a-local-key"
+
+.\serving\launch_strata_a3b.ps1 -Context 8k -Port 8899
+```
+
+该路线需要本机安装 Strata Terminal，并会在首次启动时下载对应的 HIP 引擎。
 
 ## 关键经验
 
