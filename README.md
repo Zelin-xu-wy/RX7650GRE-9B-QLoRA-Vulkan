@@ -68,13 +68,13 @@ rx7650gre-9b-qlora-vulkan/
 ```bash
 # 在 WSL2 Ubuntu 24.04 中，已安装 ROCm PyTorch 环境
 export PYTORCH_ROCM_ARCH=gfx1102
-export PSYCHE_MODEL_DIR=/path/to/your/base-hf-model
-export PSYCHE_DATA_DIR=/path/to/your/data
-export PSYCHE_CHAT_TEMPLATE="$PWD/training/chat_template_assistant_only.jinja"
+export QLORA_MODEL_DIR=/path/to/your/base-hf-model
+export QLORA_DATA_DIR=/path/to/your/data
+export QLORA_CHAT_TEMPLATE="$PWD/training/chat_template_assistant_only.jinja"
 
 python training/train_qlora.py \
-  --model_path "$PSYCHE_MODEL_DIR" \
-  --data_path "$PSYCHE_DATA_DIR/train.jsonl" \
+  --model_path "$QLORA_MODEL_DIR" \
+  --data_path "$QLORA_DATA_DIR/train.jsonl" \
   --output_dir ./output/run1 \
   --profile q+v \
   --dtype bf16 \
@@ -101,9 +101,9 @@ python convert_lora_to_gguf.py /path/to/adapter/checkpoint \
 Windows PowerShell：
 
 ```powershell
-$env:LLAMA_SERVER_EXE = "D:\llama.cpp\llama-server.exe"
-$env:VK9B_MODEL_GGUF  = "D:\models\your-model-Q4_K_M.gguf"
-$env:VK9B_LORA_GGUF   = "D:\models\adapter.lora.f16.gguf"
+$env:LLAMA_SERVER_EXE = "C:\path\to\llama.cpp\llama-server.exe"
+$env:VK9B_MODEL_GGUF  = "C:\path\to\models\your-model-Q4_K_M.gguf"
+$env:VK9B_LORA_GGUF   = "C:\path\to\models\adapter.lora.f16.gguf"
 $env:PYTHON_EXE       = "python"
 
 .\serving\start_vk9b_windows.ps1
@@ -125,7 +125,7 @@ bash serving/start_vk9b_tunnel.sh
 
 ```powershell
 $env:STRATA_CMD = "C:\path\to\strata.cmd"
-$env:STRATA_MODEL_PATH = "D:\models\Qwen4-35B-A3B-UD-IQ2_XXS"
+$env:STRATA_MODEL_PATH = "C:\path\to\models\Qwen4-35B-A3B-UD-IQ2_XXS"
 $env:STRATA_API_KEY = "set-a-local-key"
 
 .\serving\launch_strata_a3b.ps1 -Context 8k -Port 8899

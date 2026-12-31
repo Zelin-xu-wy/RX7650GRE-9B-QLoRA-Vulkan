@@ -2,7 +2,7 @@
 
 ## 1. 定位
 
-本工程做的是 **基于现有 9B 基座的 QLoRA 监督微调（SFT）**，不是从零预训练，也不是全参微调。基座为 Qwen3.5 架构的 9B 级模型（本工程实际使用 `DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-hf` 的字面目录名；上游模型卡声明 `license: apache-2.0`，使用前请再核对上游仓库）。训练只针对文本路径，视觉塔在加载后移除，不训练多模态部分。
+本工程做的是 **基于现有 9B 基座的 QLoRA 监督微调（SFT）**，不是从零预训练，也不是全参微调。基座为 Qwen3.5 架构的 9B 级上游模型（本工程使用的是一个社区去审查微调版本；上游模型卡声明 `license: apache-2.0`，使用前请再核对上游仓库）。训练只针对文本路径，视觉塔在加载后移除，不训练多模态部分。
 
 ## 2. 数据格式
 
@@ -28,7 +28,7 @@
 - 冻结基座权重，只训练 LoRA 适配器。
 - 训练脚本内置显存门禁：PyTorch 分配峰值 ≤ 7.0 GiB、整卡已用 ≤ 7.4 GiB，超过即停止，保护 8GB 显卡。
 
-## 4. LoRA 配置（正式 v55 产物）
+## 4. LoRA 配置（正式配置）
 
 | 项目 | 值 |
 |---|---|
@@ -60,13 +60,13 @@
 | 精度 | bf16 |
 | 随机种子 | 42 |
 | checkpoint | 每 50 step 保存 |
-| 训练步数 | 约 563 optimizer steps（9,000 / 16，向上取整；最终保留 checkpoint-562） |
+| 训练步数 | 约 563 optimizer steps（9,000 / 16，向上取整；最终保存最后一个 step 的 checkpoint） |
 
 ## 6. 推理侧转换与挂载
 
 1. 用 llama.cpp 对应版本的 `convert_lora_to_gguf.py` 把 PEFT adapter 转为 GGUF LoRA（f16）：
    ```bash
-   python convert_lora_to_gguf.py /path/to/checkpoint-562 \
+   python convert_lora_to_gguf.py /path/to/adapter/checkpoint \
      --base /path/to/base-hf-model \
      --outfile adapter.lora.f16.gguf \
      --outtype f16
@@ -78,5 +78,5 @@
 ## 7. 重要说明
 
 - 本仓库不包含实际训练数据、上游基座权重或训练得到的 LoRA 权重。
-- 训练脚本的默认路径可以通过 `PSYCHE_MODEL_DIR`、`PSYCHE_DATA_DIR`、`PSYCHE_CHAT_TEMPLATE` 环境变量覆盖，或直接通过 CLI 参数指定。
+- 训练脚本的默认路径可以通过 `QLORA_MODEL_DIR`、`QLORA_DATA_DIR`、`QLORA_CHAT_TEMPLATE` 环境变量覆盖，或直接通过 CLI 参数指定。
 - 训练脚本面向 `transformers 5.27.1 + peft 0.22.0 + bitsandbytes 0.51.0`；不同版本组合的行为可能变化。

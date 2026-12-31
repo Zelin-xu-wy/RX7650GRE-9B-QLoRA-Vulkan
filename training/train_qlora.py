@@ -94,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="v5.4 QLoRA training (adapter-only save, locked baseline)")
     ap.add_argument("--model_path", default=MODEL_DIR)
     ap.add_argument("--data_path", "--train_file", dest="data_path", default=f"{DATA_DIR}/train.jsonl")
-    ap.add_argument("--output_dir", default="/mnt/d/ai/train/psyche-qlora/output")
+    ap.add_argument("--output_dir", default="./output/run1")
     ap.add_argument("--profile", choices=list(PROFILE_TARGETS), default="q+v",
                     help="LoRA profile; v5.4 baseline is q+v")
     ap.add_argument("--dtype", choices=sorted(DTYPE_NAMES), default="bf16")

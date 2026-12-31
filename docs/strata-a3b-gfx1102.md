@@ -42,7 +42,7 @@ strata serve: prompt 6700 tokens = 0 reused + 6700 read in 4934 ms (1358.0 tok/s
 
 ```powershell
 $env:STRATA_CMD = "C:\path\to\strata.cmd"
-$env:STRATA_MODEL_PATH = "D:\models\Qwen4-35B-A3B-UD-IQ2_XXS"
+$env:STRATA_MODEL_PATH = "C:\path\to\models\Qwen4-35B-A3B-UD-IQ2_XXS"
 $env:STRATA_API_KEY = "set-a-local-key"
 
 .\serving\launch_strata_a3b.ps1 -Context 8k -Port 8899

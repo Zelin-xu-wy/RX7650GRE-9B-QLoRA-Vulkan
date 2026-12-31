@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v5.1 shared code: model loading/swapping, T3 assertions, assistant-only data.
+"""Shared QLoRA training helpers: model loading/swapping, assertions, assistant-only data.
 
 Designed for transformers 5.27.1 + peft 0.22.0 + bitsandbytes 0.51.0 (ROCm 7.15/7.17 shim).
-All paths are WSL paths under /mnt/d so nothing touches C:.
+Model, data, and template paths are configurable via CLI flags or environment variables.
 """
 from __future__ import annotations
 
@@ -34,12 +34,12 @@ from bitsandbytes.nn import EmbeddingNF4, Linear4bit
 from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 
 MODEL_DIR = os.environ.get(
-    "PSYCHE_MODEL_DIR",
+    "QLORA_MODEL_DIR",
     "/path/to/base-hf-model",
 )
-DATA_DIR = os.environ.get("PSYCHE_DATA_DIR", "/path/to/data")
+DATA_DIR = os.environ.get("QLORA_DATA_DIR", "/path/to/data")
 TEMPLATE_PATH = os.environ.get(
-    "PSYCHE_CHAT_TEMPLATE",
+    "QLORA_CHAT_TEMPLATE",
     str(Path(__file__).with_name("chat_template_assistant_only.jinja")),
 )
 VOCAB_SIZE = 248320

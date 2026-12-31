@@ -30,13 +30,13 @@ export HSA_OVERRIDE_GFX_VERSION=11.0.0
 ```bash
 cd training
 export PYTORCH_ROCM_ARCH=gfx1102
-export PSYCHE_MODEL_DIR=/path/to/base-hf-model
-export PSYCHE_DATA_DIR=/path/to/data
-export PSYCHE_CHAT_TEMPLATE="$PWD/chat_template_assistant_only.jinja"
+export QLORA_MODEL_DIR=/path/to/base-hf-model
+export QLORA_DATA_DIR=/path/to/data
+export QLORA_CHAT_TEMPLATE="$PWD/chat_template_assistant_only.jinja"
 
 python train_qlora.py \
-  --model_path "$PSYCHE_MODEL_DIR" \
-  --data_path "$PSYCHE_DATA_DIR/train.jsonl" \
+  --model_path "$QLORA_MODEL_DIR" \
+  --data_path "$QLORA_DATA_DIR/train.jsonl" \
   --output_dir ../output/run1 \
   --profile q+v \
   --dtype bf16 \
