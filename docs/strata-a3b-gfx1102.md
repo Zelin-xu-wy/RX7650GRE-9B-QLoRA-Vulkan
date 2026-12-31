@@ -2,6 +2,8 @@
 
 这是一条**可选补充路线**：同一张 AMD Radeon RX 7650 GRE 8GB（gfx1102）除了跑 9B 稠密模型，也可以跑 MoE 模型 Qwen4-35B-A3B。Strata 官方支持列表没有单列 RX 7650 GRE，但它的 Windows HIP 引擎覆盖 `gfx1102`，本次用本地已有的 `UD-IQ2_XXS` 分片模型实测跑通。
 
+> 这条路线另有独立仓库，包含更完整的部署方案、中英双语 README 和验收清单：[RX7650GRE-35B-A3B-Strata](https://github.com/Zelin-xu-wy/RX7650GRE-35B-A3B-Strata)
+
 > 本路线依赖第三方工具 Strata Terminal，不在本仓库内分发。Strata 的许可证、引擎下载和使用条款以其官方发布为准。
 
 ## 实测环境

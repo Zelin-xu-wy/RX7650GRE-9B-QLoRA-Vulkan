@@ -1,8 +1,12 @@
 # RX 7650 GRE 8GB：本地 9B QLoRA 训练 + Vulkan 推理工程
 
+中文 | [English](README.en.md)
+
 在 **Windows 11 + WSL2 Ubuntu 24.04 + AMD Radeon RX 7650 GRE 8GB（gfx1102）** 上，把一套 9B 级模型从 **4-bit QLoRA 微调** 做到 **GGUF LoRA 外挂 + llama.cpp Vulkan 推理 + 跨 WSL 反向隧道** 的可复现工程记录。
 
 > 本仓库只包含通用脚本、工程文档和实测数据，**不包含模型权重、LoRA 权重、训练数据、个人配置或任何密钥**。训练脚本中的数据格式和示例均为通用格式；请使用你有权使用的数据。
+
+> 配套仓库（35B-A3B / Strata HIP 方案）：[RX7650GRE-35B-A3B-Strata](https://github.com/Zelin-xu-wy/RX7650GRE-35B-A3B-Strata)
 
 ## 为什么值得开源
 
@@ -35,8 +39,9 @@
 ## 目录结构
 
 ```
-rx7650gre-9b-qlora-vulkan/
+RX7650GRE-9B-QLoRA-Vulkan/
 ├─ README.md
+├─ README.en.md                    # English README
 ├─ LICENSE
 ├─ docs/
 │  ├─ architecture.md              # 整体链路与端口
